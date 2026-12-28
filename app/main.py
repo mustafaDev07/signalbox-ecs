@@ -1,9 +1,15 @@
 from datetime import datetime, timezone  # dates and times
+from pathlib import Path  # file locations
 
 from fastapi import FastAPI, HTTPException  # web framework + error responses
+from fastapi.responses import FileResponse  # send a file back
+from fastapi.staticfiles import StaticFiles  # serve a folder of files
 from pydantic import AwareDatetime, BaseModel  # data checking
 
 app = FastAPI(title="Signalbox")  # create the app
+
+STATIC = Path(__file__).parent / "static"  # the web page's files, next to main.py
+app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 
 class Freeze(BaseModel):  # what a freeze rule must look like
@@ -13,6 +19,11 @@ class Freeze(BaseModel):  # what a freeze rule must look like
 
 
 freezes: list[Freeze] = []  # stored in memory (wiped on restart)
+
+
+@app.get("/", include_in_schema=False)  # the web page (hidden from /docs)
+def home():
+    return FileResponse(STATIC / "index.html")
 
 
 @app.get("/health")
