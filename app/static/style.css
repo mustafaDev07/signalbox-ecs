@@ -1,0 +1,161 @@
+@font-face {
+  font-family: Cabin;
+  src: url(cabin.woff2) format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+/* Colours: light-dark(day, night) follows the visitor's system theme */
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#ffffff, #0d1d27);
+  --ink: light-dark(#102a36, #eef5f6);
+  --soft: light-dark(#4a616b, #a9bfc8);
+  --line: light-dark(#cfdade, #2b4350);
+  --field: light-dark(#ffffff, #132935);
+  --panel: light-dark(#ffd75e, #1b3644);
+  --stop: light-dark(#bd1c14, #ff8b80);
+  --action: light-dark(#102a36, #ffd75e);
+  --action-ink: light-dark(#ffffff, #102a36);
+
+  --sky-top: light-dark(#8fd0e8, #0a1a2b);
+  --sky-low: light-dark(#e2f4f3, #28536a);
+  --hill-far: light-dark(#9ccbb9, #1f4553);
+  --hill-near: light-dark(#5fa583, #173842);
+  --ballast: light-dark(#b9ab98, #26333a);
+  --sleeper: light-dark(#6d5746, #131c21);
+  --rail: light-dark(#4b5960, #7b929d);
+  --brick: light-dark(#b5573c, #5d3430);
+  --brick-dark: light-dark(#8f412c, #432524);
+  --wood: light-dark(#fbf3df, #8b9a99);
+  --roof: light-dark(#2c3e48, #0b151c);
+  --roof-lit: light-dark(#40555f, #15242d);
+  --window: light-dark(#2f6478, #ffd98a);
+  --coach: light-dark(#14506b, #123d55);
+  --coach-roof: light-dark(#dfe5e4, #5f737c);
+  --cream: light-dark(#fbf3df, #a9b3ad);
+  --wheel: light-dark(#22323a, #060d12);
+  --lamp: #fff2b8;
+  --mast: light-dark(#ffffff, #d3dfe2);
+  --mast-shade: light-dark(#5d717a, #7d939d);
+}
+
+* { box-sizing: border-box; min-width: 0; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 17px/1.5 Cabin, "Gill Sans", "Trebuchet MS", sans-serif;
+}
+
+a { color: inherit; text-underline-offset: 3px; }
+h1, h2, h3, p { margin: 0; }
+h2 { font-size: 28px; line-height: 1.15; }
+h3 { font-size: 19px; line-height: 1.3; overflow-wrap: anywhere; }
+
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+/* The signal */
+.hero {
+  overflow: hidden;
+  background: linear-gradient(var(--sky-top), var(--sky-low) 80%);
+}
+
+nav, .answer, main {
+  width: min(1240px, 100%);
+  margin-inline: auto;
+  padding-inline: clamp(16px, 4vw, 48px);
+}
+
+nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding-block: 18px;
+}
+nav strong { font-size: 22px; }
+nav span { display: flex; gap: 20px; font-variant-numeric: tabular-nums; }
+
+.answer { position: relative; z-index: 1; padding-block: clamp(20px, 4vw, 56px) 0; }
+.answer > * { max-width: min(640px, 62%); overflow-wrap: anywhere; }
+h1 { font-size: clamp(40px, 6.4vw, 84px); line-height: 1; letter-spacing: -.02em; text-wrap: balance; }
+#reason { margin-top: 16px; font-size: clamp(18px, 1.8vw, 23px); line-height: 1.4; }
+
+.scene { display: block; width: 100%; height: clamp(270px, 29vw, 480px); overflow: visible; }
+
+.arm { transform-origin: 1440px 18px; transition: transform 1s cubic-bezier(.3, 1.4, .6, 1); }
+.train { transform: translateX(640px); transition: transform 3s cubic-bezier(.4, 0, .2, 1); }
+.lamp { fill: #ff3b2e; }
+.glow { fill: #ff3b2e; opacity: .28; }
+
+[data-signal="clear"] .arm { transform: rotate(45deg); }
+[data-signal="clear"] .train { transform: translateX(1110px); }
+[data-signal="clear"] :is(.lamp, .glow) { fill: #18d07a; }
+[data-signal="checking"] :is(.lamp, .glow),
+[data-signal="unknown"] :is(.lamp, .glow) { fill: #ffc531; }
+
+/* Freezes */
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: clamp(32px, 6vw, 88px);
+  align-items: start;
+  padding-block: clamp(36px, 5vw, 72px);
+}
+
+#rules { list-style: none; margin: 20px 0 0; padding: 0; }
+#rules li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding-block: 18px;
+  border-top: 1px solid var(--line);
+}
+#rules p, #empty { color: var(--soft); }
+#rules .ended { opacity: .65; }
+#empty { padding-top: 18px; border-top: 1px solid var(--line); }
+
+.tag { flex: none; font-weight: 600; }
+.active .tag { color: var(--stop); }
+
+form { background: var(--panel); border-radius: 14px; padding: clamp(20px, 2.6vw, 32px); }
+label { display: block; margin: 18px 0 6px; font-weight: 600; }
+input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid light-dark(#102a36, #56717e);
+  border-radius: 8px;
+  background: var(--field);
+  color: var(--ink);
+  font: inherit;
+}
+input::placeholder { color: var(--soft); opacity: 1; }
+.hint { margin-top: 10px; font-size: 15px; }
+button {
+  width: 100%;
+  min-height: 50px;
+  margin-top: 20px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--action);
+  color: var(--action-ink);
+  font: 700 17px Cabin, "Gill Sans", "Trebuchet MS", sans-serif;
+  cursor: pointer;
+}
+button:hover { opacity: .9; }
+button:disabled { opacity: .6; cursor: progress; }
+#form-message:not(:empty) { margin-top: 14px; font-weight: 600; }
+
+@media (max-width: 760px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  .answer { padding-bottom: 72px; }
+  .answer > * { max-width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arm, .train { transition: none; }
+}
