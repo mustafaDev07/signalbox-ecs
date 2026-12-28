@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Signalbox</title>
+</head>
+<body>
+  <h1 id="signal">Checking...</h1>
+  <p id="reason"></p>
+
+  <script>
+    // Ask the app for the answer, then put it on the page
+    async function showSignal() {
+      const response = await fetch("/can-i-deploy");
+      const answer = await response.json();
+      document.getElementById("signal").textContent = answer.signal;
+      document.getElementById("reason").textContent = answer.reason;
+    }
+    showSignal();
+  </script>
+</body>
+</html>

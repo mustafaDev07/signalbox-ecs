@@ -2,6 +2,7 @@ from datetime import datetime, timezone  # dates and times
 
 from fastapi import FastAPI, HTTPException  # web framework + error responses
 from pydantic import AwareDatetime, BaseModel  # data checking
+from fastapi.responses import FileResponse  # send a file back
 
 app = FastAPI(title="Signalbox")  # create the app
 
@@ -14,6 +15,9 @@ class Freeze(BaseModel):  # what a freeze rule must look like
 
 freezes: list[Freeze] = []  # stored in memory (wiped on restart)
 
+@app.get("/")
+def home():
+    return FileResponse("static/index.html")  # send the web page
 
 @app.get("/health")
 def health():
