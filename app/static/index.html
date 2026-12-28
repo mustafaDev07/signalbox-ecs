@@ -4,20 +4,117 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Signalbox</title>
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
 </head>
-<body>
-  <h1 id="signal">Checking...</h1>
-  <p id="reason"></p>
+<!-- data-signal is set by app.js: checking, clear, stop or unknown -->
+<body data-signal="checking">
 
-  <script>
-    // Ask the app for the answer, then put it on the page
-    async function showSignal() {
-      const response = await fetch("/can-i-deploy");
-      const answer = await response.json();
-      document.getElementById("signal").textContent = answer.signal;
-      document.getElementById("reason").textContent = answer.reason;
-    }
-    showSignal();
-  </script>
+  <header class="hero">
+    <nav>
+      <strong>Signalbox</strong>
+      <span><time id="clock"></time> <a href="/docs">API docs</a></span>
+    </nav>
+
+    <div class="answer" role="status">
+      <h1 id="headline">Checking the line</h1>
+      <p id="reason">Asking whether it is safe to deploy.</p>
+    </div>
+
+    <svg class="scene" viewBox="0 0 1600 420" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+      <!-- hills -->
+      <path fill="var(--hill-far)" d="M-900 420V250C-600 150-400 260-100 210S400 110 700 200s500-10 900 10 500 0 900 20v190z"/>
+      <path fill="var(--hill-near)" d="M-900 420V310C-500 240-200 330 200 290s600-50 900 0 400-20 1400 10v120z"/>
+
+      <!-- signal box -->
+      <g>
+        <path fill="var(--roof)" d="M1050 176l30-46h170l30 46z"/>
+        <path fill="var(--roof-lit)" d="M1050 176l30-46h60l-20 46z"/>
+        <path fill="var(--roof)" d="M1222 96h18v40h-18z"/>
+        <path fill="var(--wood)" d="M1064 176h202v72h-202z"/>
+        <g fill="var(--window)">
+          <path d="M1074 186h40v44h-40zM1120 186h40v44h-40zM1166 186h40v44h-40zM1212 186h44v44h-44z"/>
+        </g>
+        <path stroke="var(--wood)" stroke-width="3" d="M1094 186v44M1140 186v44M1186 186v44M1234 186v44M1074 208h182"/>
+        <path fill="var(--brick)" d="M1072 248h186v106h-186z"/>
+        <path fill="var(--brick-dark)" d="M1222 248h36v106h-36zM1064 244h202v8h-202z"/>
+        <path fill="var(--roof)" d="M1096 284h34v70h-34z"/>
+        <path fill="var(--window)" d="M1156 284h40v30h-40z"/>
+      </g>
+
+      <!-- line -->
+      <path fill="var(--ballast)" d="M-900 354h3400v66h-3400z"/>
+      <path stroke="var(--sleeper)" stroke-width="12" stroke-dasharray="26 22" d="M-900 378h3400"/>
+      <path stroke="var(--rail)" stroke-width="6" d="M-900 369h3400"/>
+
+      <!-- train: waits at the signal on stop, runs past it on clear -->
+      <g class="train">
+        <g id="coach">
+          <path fill="var(--coach)" d="M10 256h286v90H10z"/>
+          <path fill="var(--coach-roof)" d="M4 258q6-20 26-20h246q20 0 26 20z"/>
+          <path fill="var(--cream)" d="M10 270h286v34H10z"/>
+          <path fill="var(--window)" d="M26 274h42v26H26zM78 274h42v26H78zM130 274h42v26h-42zM182 274h42v26h-42zM234 274h42v26h-42z"/>
+          <path fill="var(--rail)" d="M296 330h18v8h-18z"/>
+          <g fill="var(--wheel)"><circle cx="54" cy="350" r="16"/><circle cx="98" cy="350" r="16"/><circle cx="210" cy="350" r="16"/><circle cx="254" cy="350" r="16"/></g>
+        </g>
+        <use href="#coach" x="-304"/>
+        <use href="#coach" x="-608"/>
+        <g transform="translate(312)">
+          <path fill="var(--coach)" d="M0 346v-90q0-18 18-18h170q54 0 82 58 10 22 10 50z"/>
+          <path fill="var(--coach-roof)" d="M0 256q0-18 18-18h170q24 0 42 14H0z"/>
+          <path fill="var(--window)" d="M196 262h28q18 10 28 34h-56zM140 262h42v34h-42z"/>
+          <path fill="var(--cream)" d="M0 306h274q5 12 6 18H0z"/>
+          <circle cx="262" cy="330" r="7" fill="var(--lamp)"/>
+          <g fill="var(--wheel)"><circle cx="46" cy="350" r="16"/><circle cx="90" cy="350" r="16"/><circle cx="184" cy="350" r="16"/><circle cx="228" cy="350" r="16"/></g>
+        </g>
+      </g>
+
+      <!-- semaphore signal: arm level = stop, arm raised = clear -->
+      <g>
+        <path fill="var(--mast)" d="M1433 -20h14v404h-14z"/>
+        <path fill="var(--mast-shade)" d="M1441 -20h6v404h-6z"/>
+        <path fill="var(--mast-shade)" d="M1424 372h32v18h-32zM1430 -20l10-34 10 34z"/>
+        <path stroke="var(--mast-shade)" stroke-width="3" fill="none" d="M1454 60v320M1470 60v320M1454 90h16M1454 120h16M1454 150h16M1454 180h16M1454 210h16M1454 240h16M1454 270h16M1454 300h16M1454 330h16M1454 360h16"/>
+        <g class="arm">
+          <path fill="#d9281e" d="M1290 0h132v32h-132z"/>
+          <path fill="#fff" d="M1314 0h20v32h-20z"/>
+          <path fill="var(--roof)" d="M1420-4h42q22 0 22 22t-22 22h-42z"/>
+        </g>
+        <circle class="glow" cx="1462" cy="18" r="34"/>
+        <circle class="lamp" cx="1462" cy="18" r="15"/>
+      </g>
+    </svg>
+  </header>
+
+  <main>
+    <section aria-labelledby="rules-title">
+      <h2 id="rules-title">What can stop a deploy</h2>
+      <ul id="rules">
+        <li class="standing">
+          <div>
+            <h3>Friday afternoons</h3>
+            <p>Every Friday from 15:00 to midnight UTC</p>
+          </div>
+          <span class="tag">Always on</span>
+        </li>
+      </ul>
+      <p id="empty" hidden>No freezes added yet. Add one when your team needs a break from deploys.</p>
+    </section>
+
+    <form id="freeze-form">
+      <h2>Add a freeze</h2>
+      <label for="freeze-reason">Reason</label>
+      <input id="freeze-reason" required maxlength="120" autocomplete="off" placeholder="End of year freeze">
+      <label for="freeze-start">Starts</label>
+      <input id="freeze-start" type="datetime-local" required>
+      <label for="freeze-end">Ends</label>
+      <input id="freeze-end" type="datetime-local" required>
+      <p class="hint">Times are in your time zone<span id="zone"></span>.</p>
+      <button>Add freeze</button>
+      <p id="form-message" role="status"></p>
+    </form>
+  </main>
+
+  <script src="/static/app.js"></script>
 </body>
 </html>
